@@ -1,0 +1,42 @@
+service: api-gym
+
+
+provider:
+  name: aws
+  runtime: python3.12
+  region: us-east-2
+  environment:
+    TABLE_NAME: api_gym
+    COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
+    COGNITO_CLIENT_ID: ${env:COGNITO_CLIENT_ID}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:GetItem
+            - dynamodb:Query
+            - dynamodb:UpdateItem
+            - dynamodb:DeleteItem
+          Resource:
+            - arn:aws:dynamodb:us-east-2:*:table/api_gym
+
+functions:
+  api:
+    handler: main.handler
+    events:
+      - httpApi: '*'
+
+
+custom:
+  pythonRequirements:
+    dockerizePip: false
+    pipCmdExtraArgs:
+      - --platform
+      - manylinux2014_x86_64
+      - "--only-binary=:all:"
+      - --implementation
+      - cp
+      - --python-version
+      - "3.12"
